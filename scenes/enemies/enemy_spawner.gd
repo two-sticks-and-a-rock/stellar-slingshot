@@ -1,5 +1,6 @@
 extends Node
 
+@export var player: CharacterBody2D
 @export var run_time : float = 0.0
 @export var total_run_time : float = 0.0
 
@@ -9,10 +10,11 @@ extends Node
 @export var enemy_frequency : float = 1.0
 
 @onready var spawn_timer : Timer = $EnemyTimer
-@onready var spawn_path : PathFollow2D = $EnemyPath/EnemySpawnLocation
 
 var started_spawning_bigger_elites = false
 var started_spawning_faster_elites = false
+
+var visible_offset: float = 50.0 # how far outside the camera to spawn enemies
 
 enum EnemyClass {
 	BASE,
@@ -34,14 +36,50 @@ func _ready() -> void:
 	spawn_timer.wait_time = enemy_frequency
 	spawn_timer.start()
 
+func get_enemy_spawn_position() -> Vector2:
+	var camera = get_viewport().get_camera_2d()
+
+	var center_y = camera.get_target_position().y
+	var height = get_viewport().get_visible_rect().size.y
+	var camera_y_top = center_y - height/2
+	var camera_y_bottom = center_y + height/2
+	
+	var center_x = camera.get_target_position().x
+	var width = get_viewport().get_visible_rect().size.x
+	var camera_x_left = center_x - width/2
+	var camera_x_right = center_x + width/2
+	print("CAMERA COORDS\nTOP:" + str(camera_y_top) + "\nBOTTOM:" + str(camera_y_bottom) + "\nLEFT:" + str(camera_x_left) + "\nRIGHT:" + str(camera_x_right))
+
+	"""
+	Choose edge to spawn on
+	 ----1----
+	|         |
+	4         2
+	|         |
+	 ----3----
+	"""
+	
+	var edge = randi_range(1,4)
+	# print(edge)
+	var enemy_pos: Vector2
+	match edge:
+		1: # top (camera_y_top, range(camera_x_left, camera_x_right))
+			enemy_pos = Vector2(randf_range(camera_x_left, camera_x_right), camera_y_top - visible_offset) 
+		2: # right (range(camera_y_top, camera_y_bottom), camera_x_right)
+			enemy_pos = Vector2(camera_x_right + visible_offset, randf_range(camera_y_top, camera_y_bottom),)
+		3: # bottom (camera_y_bottom, range(camera_x_left, camera_x_right))
+			enemy_pos = Vector2(randf_range(camera_x_left, camera_x_right), camera_y_bottom + visible_offset)
+		4: # left (range(camera_y_top, camera_y_bottom), camera_x_left)
+			enemy_pos = Vector2(camera_x_left - visible_offset, randf_range(camera_y_top, camera_y_bottom))
+	return enemy_pos
+
 func _on_enemy_timer_timeout() -> void:
 	var enemy = enemy_scene.instantiate() as CharacterBody2D
 	
 	enemy_spawn.shuffle()
 	enemy.spawn_enemy(enemy_spawn[0])
 
-	spawn_path.progress_ratio = randf()
-	enemy.position = spawn_path.position
+	enemy.global_position = get_enemy_spawn_position()
 	add_child(enemy)
 
 func _physics_process(delta):
