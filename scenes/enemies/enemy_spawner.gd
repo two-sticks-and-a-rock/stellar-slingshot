@@ -48,7 +48,7 @@ func get_enemy_spawn_position() -> Vector2:
 	var width = get_viewport().get_visible_rect().size.x
 	var camera_x_left = center_x - width/2
 	var camera_x_right = center_x + width/2
-	print("CAMERA COORDS\nTOP:" + str(camera_y_top) + "\nBOTTOM:" + str(camera_y_bottom) + "\nLEFT:" + str(camera_x_left) + "\nRIGHT:" + str(camera_x_right))
+	# print("CAMERA COORDS\nTOP:" + str(camera_y_top) + "\nBOTTOM:" + str(camera_y_bottom) + "\nLEFT:" + str(camera_x_left) + "\nRIGHT:" + str(camera_x_right))
 
 	"""
 	Choose edge to spawn on
