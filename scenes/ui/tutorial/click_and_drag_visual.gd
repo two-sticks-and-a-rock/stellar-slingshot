@@ -3,6 +3,7 @@ extends Node2D
 @onready var drag_line : Line2D = $DragLine
 @onready var sling_line : Line2D = $SlingLine
 @onready var cursor : Node2D = $Cursor
+var player : CharacterBody2D
 
 var drag_line_start_point : Vector2 = Vector2.ZERO
 var drag_line_end_point : Vector2 = Vector2.ZERO
@@ -22,6 +23,10 @@ var max_animations_to_show : int = 5
 var num_animations_shown : int = 0
 func _ready():
 	drag_line.add_point(drag_line_start_point)
+
+	# This is a little unsafe but the tutorial will only show up as a child of the player
+	player = get_parent() as CharacterBody2D
+
 var slingshot_length_clamp = 513
 
 func handle_removing_tutorial(delta: float) -> void:
@@ -37,9 +42,8 @@ func handle_removing_tutorial(delta: float) -> void:
 		click_length = 0
 		return
 	
-	# TODO: this check needs to be based on something else. Leave commented out for now
-	# if (abs(Mover.get_movement().length()) >= slingshot_length_clamp):
-		# should_show_tutorial = false
+	if (abs(player.velocity.length()) >= slingshot_length_clamp):
+		should_show_tutorial = false
 	
 func _physics_process(delta: float):
 	handle_removing_tutorial(delta)
