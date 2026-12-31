@@ -27,8 +27,6 @@ func _ready():
 	# This is a little unsafe but the tutorial will only show up as a child of the player
 	player = get_parent() as CharacterBody2D
 
-var slingshot_length_clamp = 513
-
 func handle_removing_tutorial(delta: float) -> void:
 	if (num_animations_shown >= max_animations_to_show):
 		should_show_tutorial = false
@@ -42,7 +40,7 @@ func handle_removing_tutorial(delta: float) -> void:
 		click_length = 0
 		return
 	
-	if (abs(player.velocity.length()) >= slingshot_length_clamp):
+	if (abs(player.velocity.length()) >= SlingshotLengthClamp.slingshot_length_clamp):
 		should_show_tutorial = false
 	
 func _physics_process(delta: float):
